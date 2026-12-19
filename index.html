@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำนวณค่าขนส่ง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1f2328; --muted: #6b7280; --line: #e3e1dc;
+    --head: #f3c34a; --accent: #1f6feb; --ok: #157347; --warn: #b45309; --bad: #b42318;
+    --okbg: #e8f5ee; --warnbg: #fff6e5; --badbg: #fdecea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Sarabun", system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+           padding: 16px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .lang button { border: 1px solid var(--line); background: #fff; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .lang button:first-child { border-radius: 6px 0 0 6px; }
+  .lang button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .lang button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { padding: 16px 20px 40px; max-width: 1400px; margin: 0 auto; }
+  .tips { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 13.5px; color: #374151; }
+  .tips b { color: var(--ink); }
+  .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 960px; table-layout: fixed; }
+  th, td { border: 1px solid var(--line); padding: 0; vertical-align: middle; }
+  thead th { background: var(--head); font-weight: 700; padding: 8px 6px; font-size: 13.5px; text-align: center; white-space: nowrap; }
+  thead th small { display: block; font-weight: 400; font-size: 11.5px; }
+  td.n { text-align: center; color: var(--muted); width: 36px; font-size: 13px; }
+  td input[type=text] { width: 100%; border: 0; padding: 8px 6px; font: inherit; background: transparent; outline: none; }
+  td input[type=text]:focus { background: #eef4ff; box-shadow: inset 0 0 0 2px var(--accent); }
+  td input.num { text-align: right; }
+  td input.fixed { color: var(--ok); }
+  td input.err { background: var(--badbg); }
+  col.c-d { width: 200px; } col.c-z { width: 100px; } col.c-n { width: 64px; } col.c-wt { width: 100px; }
+  col.c-det { width: auto; min-width: 260px; } col.c-p { width: 110px; }
+  td.chk { text-align: center; width: 60px; }
+  td.out { padding: 6px 8px; font-size: 13.5px; }
+  td.price { text-align: right; font-weight: 700; font-size: 16px; white-space: nowrap; width: 110px; }
+  td.price.contact { color: var(--bad); font-size: 13.5px; }
+  .note { display: block; font-size: 12px; line-height: 1.35; }
+  .note.ok { color: var(--ok); } .note.warn { color: var(--warn); } .note.bad { color: var(--bad); } .note.mut { color: var(--muted); }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; margin: 1px 2px 1px 0; }
+  .pill.z1 { background: #e0ecff; color: #1849a9; } .pill.z2 { background: #efe7ff; color: #5b21b6; }
+  .pill.add { background: var(--warnbg); color: var(--warn); }
+  td.del { width: 34px; text-align: center; }
+  td.del button { border: 0; background: none; color: #9ca3af; cursor: pointer; font-size: 16px; }
+  td.del button:hover { color: var(--bad); }
+  tfoot td { padding: 8px; font-weight: 700; background: #faf9f6; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 6px; cursor: pointer; font: inherit; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn:hover { filter: brightness(.97); }
+  details { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .rates { border-collapse: collapse; margin-top: 8px; min-width: 0; width: auto; }
+  .rates th, .rates td { padding: 5px 12px; text-align: right; }
+  .rates th { background: #faf9f6; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .dataflag { font-size: 12px; color: var(--muted); }
+  .mlabel { display: none; }
+  td input::placeholder { color: #c0c4cc; }
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    header { padding: 12px 14px; position: sticky; top: 0; z-index: 5; }
+    main { padding: 12px 10px 90px; }
+    .tips { font-size: 14px; }
+    .wrap { background: none; border: 0; overflow: visible; }
+    table, tbody, tr, td, tfoot { display: block; min-width: 0 !important; width: 100%; }
+    table { table-layout: auto; }
+    colgroup, thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 8px; background: var(--card);
+               border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; position: relative; }
+    td { border: 0; }
+    td.n { grid-column: 1 / -1; text-align: left; font-weight: 700; color: var(--ink); width: auto; font-size: 15px; }
+    td.n::before { content: attr(data-box); }
+    td.n { font-size: 0; } td.n::before { font-size: 15px; }
+    td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+    td.f-district { grid-column: 1 / -1; }
+    td.f-zip { grid-column: 1 / 3; }
+    td.f-weight { grid-column: 3 / 4; }
+    td.f-zip { order: 1; } td.f-weight { order: 1; }
+    td.f-l, td.f-w, td.f-h { order: 2; }
+    td.chk { order: 3; } td.out { order: 4; } td.price { order: 5; }
+    td input[type=text] { border: 1px solid #d0d4da; border-radius: 8px; padding: 11px 10px; font-size: 17px; background: #fff; min-height: 46px; }
+    td input.num { text-align: left; }
+    td.chk { grid-column: 1 / -1; text-align: left; width: auto; }
+    td.chk label { display: flex; align-items: center; gap: 8px; font-size: 15px; padding: 4px 0; }
+    td.chk input { width: 22px; height: 22px; }
+    .mlabel { display: inline; }
+    td.out { grid-column: 1 / -1; padding: 0; }
+    td.out:empty { display: none; }
+    td.price { grid-column: 1 / -1; width: auto; text-align: right; font-size: 26px; padding: 4px 0 0; border-top: 1px dashed var(--line); }
+    td.price:empty { display: none; }
+    td.price:not(.contact):not(:empty)::after { content: " ฿"; font-size: 18px; }
+    td.price.contact { font-size: 18px; }
+    td.del { position: absolute; top: 6px; right: 6px; width: auto; }
+    td.del button { font-size: 24px; padding: 4px 10px; }
+    tfoot { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; }
+    tfoot tr { display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: #fff; padding: 12px 16px; }
+    tfoot td { background: none; padding: 0; width: auto; display: inline; }
+    tfoot td:last-child { display: none; }
+    #total { font-size: 22px; }
+    .bar .btn { flex: 1 1 45%; padding: 12px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="title">คำนวณค่าขนส่ง</h1>
+    <div class="sub" data-t="subtitle">กรอกหรือวางข้อมูลจาก Excel ได้หลายแถว</div>
+  </div>
+  <div class="lang"><button data-lang="th" class="on">ไทย</button><button data-lang="en">EN</button></div>
+</header>
+<main>
+  <div class="tips" id="tips"></div>
+  <div class="wrap">
+    <table id="grid">
+      <colgroup><col style="width:36px"><col class="c-d"><col class="c-z"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-wt"><col style="width:60px"><col class="c-det"><col class="c-p"><col style="width:34px"></colgroup>
+      <thead><tr>
+        <th>#</th>
+        <th data-t="hDistrict">อำเภอ / เขต</th>
+        <th data-t="hZip">รหัสไปรษณีย์</th>
+        <th><span data-t="hL">กว้าง</span><small data-t="cm">ซม.</small></th>
+        <th><span data-t="hW">ยาว</span><small data-t="cm">ซม.</small></th>
+        <th><span data-t="hH">สูง</span><small data-t="cm">ซม.</small></th>
+        <th><span data-t="hWeight">น้ำหนัก/กล่อง</span><small data-t="gram">กรัม</small></th>
+        <th data-t="hRemote">ห่างไกล</th>
+        <th data-t="hDetail">รายละเอียด</th>
+        <th data-t="hPrice">ค่าส่ง (บาท)</th>
+        <th></th>
+      </tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="9" style="text-align:right" data-t="total">รวมทั้งหมด</td><td id="total" style="text-align:right;font-size:16px">0</td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="bar">
+    <button class="btn primary" id="add" data-t="addRow">+ เพิ่มแถว</button>
+    <button class="btn" id="add10" data-t="add10">+ เพิ่ม 10 แถว</button>
+    <button class="btn" id="copy" data-t="copy">คัดลอกผลไปวางใน Excel</button>
+    <button class="btn" id="clear" data-t="clear">ล้างทั้งหมด</button>
+    <span class="dataflag" id="dataflag"></span>
+  </div>
+  <details>
+    <summary data-t="rateTitle">ดูเรทค่าส่งและเงื่อนไข</summary>
+    <div id="ratebox"></div>
+  </details>
+</main>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="geo.js"></script>
+<script src="postal-data.js" onerror="window.POSTAL_DATA=null"></script>
+<script src="app.js"></script>
+</body>
+</html>
