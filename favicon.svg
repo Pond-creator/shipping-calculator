@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#FFCC00"/>
+  <!-- กล่องพัสดุ -->
+  <path d="M32 11 L52 21 L52 43 L32 53 L12 43 L12 21 Z" fill="#D40511"/>
+  <path d="M12 21 L32 31 L52 21" fill="none" stroke="#FFCC00" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 31 L32 53" stroke="#FFCC00" stroke-width="3"/>
+  <!-- เทปบนกล่อง -->
+  <path d="M22 16 L42 26 L42 33" fill="none" stroke="#FFCC00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
