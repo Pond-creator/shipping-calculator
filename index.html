@@ -44,6 +44,8 @@
   td.out { padding: 6px 8px; font-size: 13.5px; }
   td.price { text-align: right; font-weight: 700; font-size: 16px; white-space: nowrap; width: 110px; }
   td.price.contact { color: var(--bad); font-size: 13.5px; }
+  td.price:not(.sum) { font-weight: 600; color: #374151; }
+  td.sum { color: var(--ink); background: #fffbea; }
   .note { display: block; font-size: 12px; line-height: 1.35; }
   .note.ok { color: var(--ok); } .note.warn { color: var(--warn); } .note.bad { color: var(--bad); } .note.mut { color: var(--muted); }
   .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; margin: 1px 2px 1px 0; }
@@ -84,9 +86,10 @@
     td.n { font-size: 0; } td.n::before { font-size: 15px; }
     td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
     td.f-district { grid-column: 1 / -1; }
-    td.f-zip { grid-column: 1 / 3; }
-    td.f-weight { grid-column: 3 / 4; }
-    td.f-zip { order: 1; } td.f-weight { order: 1; }
+    td.f-zip { grid-column: 1 / 2; }
+    td.f-weight { grid-column: 2 / 3; }
+    td.f-qty { grid-column: 3 / 4; }
+    td.f-zip, td.f-weight, td.f-qty { order: 1; }
     td.f-l, td.f-w, td.f-h { order: 2; }
     td.chk { order: 3; } td.out { order: 4; } td.price { order: 5; }
     td input[type=text] { border: 1px solid #d0d4da; border-radius: 8px; padding: 11px 10px; font-size: 17px; background: #fff; min-height: 46px; }
@@ -97,7 +100,10 @@
     .mlabel { display: inline; }
     td.out { grid-column: 1 / -1; padding: 0; }
     td.out:empty { display: none; }
-    td.price { grid-column: 1 / -1; width: auto; text-align: right; font-size: 26px; padding: 4px 0 0; border-top: 1px dashed var(--line); }
+    td.price { grid-column: 1 / 2; width: auto; text-align: left; font-size: 20px; padding: 6px 0 0; border-top: 1px dashed var(--line); background: none; }
+    td.price.sum { grid-column: 2 / -1; text-align: right; font-size: 28px; order: 6; }
+    td.price.contact { grid-column: 1 / -1; }
+    td.price.sum.contact:empty, td.price.sum:empty { display: none; }
     td.price:empty { display: none; }
     td.price:not(.contact):not(:empty)::after { content: " ฿"; font-size: 18px; }
     td.price.contact { font-size: 18px; }
@@ -124,7 +130,7 @@
   <div class="tips" id="tips"></div>
   <div class="wrap">
     <table id="grid">
-      <colgroup><col style="width:36px"><col class="c-d"><col class="c-z"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-wt"><col style="width:60px"><col class="c-det"><col class="c-p"><col style="width:34px"></colgroup>
+      <colgroup><col style="width:36px"><col class="c-d"><col class="c-z"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-wt"><col class="c-n"><col style="width:60px"><col class="c-det"><col class="c-p"><col class="c-p"><col style="width:34px"></colgroup>
       <thead><tr>
         <th>#</th>
         <th data-t="hDistrict">อำเภอ / เขต</th>
@@ -133,13 +139,15 @@
         <th><span data-t="hW">ยาว</span><small data-t="cm">ซม.</small></th>
         <th><span data-t="hH">สูง</span><small data-t="cm">ซม.</small></th>
         <th><span data-t="hWeight">น้ำหนัก/กล่อง</span><small data-t="gram">กรัม</small></th>
+        <th data-t="hQty">จำนวนลัง</th>
         <th data-t="hRemote">ห่างไกล</th>
         <th data-t="hDetail">รายละเอียด</th>
-        <th data-t="hPrice">ค่าส่ง (บาท)</th>
+        <th data-t="hPrice">ต่อลัง (บาท)</th>
+        <th data-t="hSum">รวม (บาท)</th>
         <th></th>
       </tr></thead>
       <tbody></tbody>
-      <tfoot><tr><td colspan="9" style="text-align:right" data-t="total">รวมทั้งหมด</td><td id="total" style="text-align:right;font-size:16px">0</td><td></td></tr></tfoot>
+      <tfoot><tr><td colspan="11" style="text-align:right" data-t="total">รวมทั้งหมด</td><td id="total" style="text-align:right;font-size:16px">0</td><td></td></tr></tfoot>
     </table>
   </div>
   <div class="bar">

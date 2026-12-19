@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var C = window.SHIP_CONFIG, P = window.PROVINCES;
-  var COLS = ["district", "zip", "l", "w", "h", "weight"];
+  var COLS = ["district", "zip", "l", "w", "h", "weight", "qty"];
   var lang = localStorage.getItem("ship_lang") || "th";
   var rows = [];
 
@@ -10,10 +10,10 @@
     th: {
       title: "คำนวณค่าขนส่ง", subtitle: "กรอกหรือวางข้อมูลจาก Excel ได้หลายแถว",
       hDistrict: "อำเภอ / เขต", hZip: "รหัสไปรษณีย์", hL: "กว้าง", hW: "ยาว", hH: "สูง",
-      hWeight: "น้ำหนัก/กล่อง", gram: "กรัม", cm: "ซม.", hRemote: "ห่างไกล", remoteLong: "เกาะ / ดอย / พื้นที่ห่างไกล", hDetail: "รายละเอียด", hPrice: "ค่าส่ง (บาท)",
+      hWeight: "น้ำหนัก/กล่อง", gram: "กรัม", cm: "ซม.", hRemote: "ห่างไกล", remoteLong: "เกาะ / ดอย / พื้นที่ห่างไกล", hDetail: "รายละเอียด", hPrice: "ต่อลัง (บาท)", hSum: "รวม (บาท)", hQty: "จำนวนลัง", perBox: "ต่อลัง", sumLbl: "ราคารวม", badQty: "จำนวนลังต้องเป็นเลขเต็ม 1 ขึ้นไป",
       total: "รวมทั้งหมด", addRow: "+ เพิ่มแถว", add10: "+ เพิ่ม 10 แถว", copy: "คัดลอกผลไปวางใน Excel",
       clear: "ล้างทั้งหมด", rateTitle: "ดูเรทค่าส่งและเงื่อนไข",
-      tips: "<b>วิธีใช้:</b> กรอก อำเภอ, รหัสไปรษณีย์, ขนาดกล่อง (ไม่มีเว้นได้) และน้ำหนัก (กรัม) — หรือก๊อปจาก Excel ตามลำดับคอลัมน์นี้ แล้วคลิกช่องแรกกด <b>Ctrl+V</b> · ขนาดกล่อง <b>กว้าง+ยาว+สูง รวมไม่เกิน {max} ซม.</b> · น้ำหนักเกิน {kg} กก. ระบบไม่คิดราคา ให้ {contact}",
+      tips: "<b>วิธีใช้:</b> กรอก อำเภอ, รหัสไปรษณีย์, ขนาดกล่อง (ไม่มีเว้นได้) น้ำหนักต่อลัง (กรัม) และจำนวนลัง (ไม่กรอก = 1) — หรือก๊อปจาก Excel ตามลำดับคอลัมน์นี้ แล้วคลิกช่องแรกกด <b>Ctrl+V</b> · ขนาดกล่อง <b>กว้าง+ยาว+สูง รวมไม่เกิน {max} ซม.</b> · น้ำหนักเกิน {kg} กก. ระบบไม่คิดราคา ให้ {contact}",
       bkk: "กทม.และปริมณฑล", upc: "ต่างจังหวัด", km: "กม.", far: "ไกลเกิน", remote: "ห่างไกล",
       volW: "น้ำหนักตามขนาด", useW: "คิดจาก", needZip: "กรอกรหัสไปรษณีย์ 5 หลัก", sameArea: "ทุกรหัสของอำเภอนี้ราคาเท่ากัน คิดราคาให้แล้ว",
       badZip: "รหัสไปรษณีย์ไม่ถูกต้อง", partDim: "กรอกขนาดให้ครบ 3 ด้าน (หรือเว้นว่างทั้งหมด)",
@@ -29,10 +29,10 @@
     en: {
       title: "Shipping Cost Calculator", subtitle: "Type or paste many rows from Excel",
       hDistrict: "District", hZip: "Postal code", hL: "Width", hW: "Length", hH: "Height",
-      hWeight: "Weight/box", gram: "grams", cm: "cm", hRemote: "Remote", remoteLong: "Island / mountain / remote area", hDetail: "Details", hPrice: "Price (THB)",
+      hWeight: "Weight/box", gram: "grams", cm: "cm", hRemote: "Remote", remoteLong: "Island / mountain / remote area", hDetail: "Details", hPrice: "Per box (THB)", hSum: "Total (THB)", hQty: "Boxes", perBox: "Per box", sumLbl: "Total", badQty: "Boxes must be a whole number, 1 or more",
       total: "Total", addRow: "+ Add row", add10: "+ Add 10 rows", copy: "Copy results for Excel",
       clear: "Clear all", rateTitle: "Rates and rules",
-      tips: "<b>How to use:</b> enter district, postal code, box size (optional) and weight (grams) — or copy those columns from Excel, click the first cell and press <b>Ctrl+V</b> · Box <b>width+length+height must not exceed {max} cm</b> · Over {kg} kg is not priced: {contact}",
+      tips: "<b>How to use:</b> enter district, postal code, box size (optional) weight per box (grams) and number of boxes (blank = 1) — or copy those columns from Excel, click the first cell and press <b>Ctrl+V</b> · Box <b>width+length+height must not exceed {max} cm</b> · Over {kg} kg is not priced: {contact}",
       bkk: "Bangkok area", upc: "Upcountry", km: "km", far: "over", remote: "remote",
       volW: "Volumetric", useW: "charged", needZip: "Enter a 5-digit postal code", sameArea: "All codes of this district cost the same — priced",
       badZip: "Invalid postal code", partDim: "Enter all 3 sides (or leave all blank)",
@@ -101,6 +101,9 @@
   }
   function bestMatch(input, list) {
     var q = norm(input), th = isThai(input), best = null, bs = 9;
+    // ชื่อเล่นที่คนชอบพิมพ์
+    var ALIAS = { "โคราช": "เมืองนครราชสีมา", "korat": "mueangnakhonratchasima", "khorat": "mueangnakhonratchasima" };
+    if (ALIAS[q]) q = ALIAS[q];
     list.forEach(function (d) {
       var s = th ? score(q, d.nth) : score(q, d.nen);
       // "เมือง" + จังหวัดไม่ต้องพิมพ์ครบ
@@ -186,6 +189,10 @@
     if (remoteWhy) adds.push([t("remote"), C.remoteSurcharge]);
     o.base = base; o.adds = adds;
     o.price = base + adds.reduce(function (s, a) { return s + a[1]; }, 0);
+    var q = num(r.qty);
+    if (q === null) q = 1;
+    if (isNaN(q) || q < 1 || q !== Math.floor(q)) { o.notes.push(["bad", t("badQty")]); o.total = null; }
+    else { o.qty = q; o.total = o.price * q; }
     return o;
   }
 
@@ -233,7 +240,7 @@
 
   /* ---------------- ตาราง ---------------- */
   var tbody = document.querySelector("#grid tbody");
-  function blank() { return { district: "", zip: "", l: "", w: "", h: "", weight: "", remote: false }; }
+  function blank() { return { district: "", zip: "", l: "", w: "", h: "", weight: "", qty: "", remote: false }; }
   function save() { localStorage.setItem("ship_rows", JSON.stringify(rows.map(function (r) {
     return { district: r.district, zip: r.zip, l: r.l, w: r.w, h: r.h, weight: r.weight, remote: r.remote };
   }))); }
@@ -246,12 +253,13 @@
   var LBL = {
     district: function () { return t("hDistrict"); }, zip: function () { return t("hZip"); },
     l: function () { return t("hL") + " (" + t("cm") + ")"; }, w: function () { return t("hW") + " (" + t("cm") + ")"; },
-    h: function () { return t("hH") + " (" + t("cm") + ")"; }, weight: function () { return t("weightCol"); }
+    h: function () { return t("hH") + " (" + t("cm") + ")"; }, weight: function () { return t("weightCol"); }, qty: function () { return t("hQty"); }
   };
   var PH = {
     district: function () { return lang === "th" ? "เช่น บางบัวทอง / Hat Yai" : "e.g. Hat Yai / บางบัวทอง"; },
     zip: function () { return "5 หลัก".replace("5 หลัก", lang === "th" ? "5 หลัก" : "5 digits"); },
-    weight: function () { return lang === "th" ? "กรัม" : "grams"; }
+    weight: function () { return lang === "th" ? "กรัม" : "grams"; },
+    qty: function () { return "1"; }
   };
   function render() {
     tbody.innerHTML = "";
@@ -261,11 +269,11 @@
         '<td class="n" data-box="' + (lang === "th" ? "กล่องที่ " : "Box ") + (i + 1) + '">' + (i + 1) + "</td>" +
         COLS.map(function (c) {
           return '<td class="f-' + c + '" data-label="' + LBL[c]() + '"><input type="text" data-r="' + i + '" data-c="' + c + '" class="' + (c === "district" ? "" : "num") + '"' +
-            (c === "zip" ? ' inputmode="numeric" maxlength="6" autocomplete="postal-code"' : c !== "district" ? ' inputmode="decimal"' : ' autocomplete="off"') +
+            (c === "zip" ? ' inputmode="numeric" maxlength="6" autocomplete="postal-code"' : c === "qty" ? ' inputmode="numeric"' : c !== "district" ? ' inputmode="decimal"' : ' autocomplete="off"') +
             ' placeholder="' + (PH[c] ? PH[c]() : "") + '"></td>';
         }).join("") +
         '<td class="chk"><label><input type="checkbox" data-r="' + i + '" data-c="remote"> <span class="mlabel">' + t("remoteLong") + '</span></label></td>' +
-        '<td class="out"></td><td class="price"></td>' +
+        '<td class="out"></td><td class="price" data-label="' + t("perBox") + '"></td><td class="price sum" data-label="' + t("sumLbl") + '"></td>' +
         '<td class="del"><button data-del="' + i + '" title="ลบ" aria-label="delete">×</button></td>';
       tbody.appendChild(tr);
       COLS.forEach(function (c) { tr.querySelector('[data-c="' + c + '"]').value = r[c] || ""; });
@@ -277,7 +285,7 @@
 
   function paint(i) {
     var r = rows[i], tr = tbody.children[i]; if (!tr) return;
-    var o = calc(r), out = tr.querySelector(".out"), pr = tr.querySelector(".price");
+    var o = calc(r), out = tr.querySelector(".out"), pr = tr.querySelector(".price:not(.sum)"), sm = tr.querySelector(".sum");
     var h = "";
     if (o.prov) {
       h += '<span class="pill ' + (o.zone === "bkk" ? "z1" : "z2") + '">' + o.prov + " · " + t(o.zone) + "</span>";
@@ -293,13 +301,16 @@
     out.innerHTML = h;
     pr.className = "price" + (o.contact ? " contact" : "");
     pr.textContent = o.contact ? C.contactText[lang] : (o.price != null ? fmt(o.price) : "");
+    sm.className = "price sum" + (o.contact ? " contact" : "");
+    sm.textContent = o.contact ? "" : (o.total != null ? fmt(o.total) : "");
+    if (o.qty > 1 && o.total != null) sm.setAttribute("data-label", t("sumLbl") + " (× " + o.qty + ")"); else sm.setAttribute("data-label", t("sumLbl"));
     var zi = tr.querySelector('[data-c="zip"]');
     zi.classList.toggle("err", !!(o.zipErr || r.zipHint === t("notFound")));
     tr.querySelector('[data-c="district"]').classList.toggle("fixed", !!r.fixNote);
     r._o = o;
   }
   function paintTotal() {
-    var s = 0; rows.forEach(function (r) { if (r._o && r._o.price && !r._o.contact) s += r._o.price; });
+    var s = 0; rows.forEach(function (r) { if (r._o && r._o.total && !r._o.contact) s += r._o.total; });
     document.getElementById("total").textContent = fmt(s);
   }
   function fmt(n) { return Number(n).toLocaleString("en-US"); }
@@ -342,7 +353,7 @@
     e.preventDefault();
     var lines = txt.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map(function (l) { return l.split("\t"); });
     // ข้ามหัวตาราง
-    if (lines.length && /อำเภอ|เขต|district|รหัส|postal|zip|น้ำหนัก|weight/i.test(lines[0].join(" "))) lines.shift();
+    if (lines.length && /อำเภอ|เขต|district|รหัส|postal|zip|น้ำหนัก|weight|จำนวน|qty/i.test(lines[0].join(" "))) lines.shift();
     var r0 = +el.dataset.r;
     lines.forEach(function (cells, k) {
       var ri = r0 + k; while (ri >= rows.length) rows.push(blank());
@@ -361,12 +372,12 @@
     rows = []; for (var k = 0; k < 10; k++) rows.push(blank()); render(); save();
   };
   document.getElementById("copy").onclick = function () {
-    var head = [t("hDistrict"), t("hZip"), t("hL"), t("hW"), t("hH"), t("weightCol"), "จังหวัด/Province", t("hRemote"), t("hPrice")];
+    var head = [t("hDistrict"), t("hZip"), t("hL"), t("hW"), t("hH"), t("weightCol"), t("hQty"), "จังหวัด/Province", t("hRemote"), t("hPrice"), t("hSum")];
     var out = [head.join("\t")];
     rows.forEach(function (r) {
       var o = r._o || {}; if (!COLS.some(function (c) { return String(r[c] || "").trim(); })) return;
-      out.push([r.district, r.zip, r.l, r.w, r.h, r.weight, o.prov || "", o.remote ? "Y" : "",
-        o.contact ? C.contactText[lang] : (o.price != null ? o.price : "")].join("\t"));
+      out.push([r.district, r.zip, r.l, r.w, r.h, r.weight, o.qty || r.qty || 1, o.prov || "", o.remote ? "Y" : "",
+        o.contact ? C.contactText[lang] : (o.price != null ? o.price : ""), o.contact ? "" : (o.total != null ? o.total : "")].join("\t"));
     });
     navigator.clipboard.writeText(out.join("\n")).then(function () { toast(t("copied")); });
   };
