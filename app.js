@@ -136,6 +136,11 @@
   }
   function sameArea(zs) { return zs.every(function (z) { return areaKey(z) === areaKey(zs[0]); }); }
 
+  function remoteByDistrict(r) {
+    if (!r.matchedTh || !r.provTh) return null;
+    var v = window.REMOTE_DISTRICTS[r.provTh];
+    return (v === "*" || (v && v.indexOf(r.matchedTh) >= 0)) ? r.matchedTh : null;
+  }
   function calc(r) {
     var o = { notes: [], price: null, contact: false };
     var zip = String(r.zip || "").replace(/\D/g, "");
@@ -168,7 +173,7 @@
     var bkk = C.bkkPrefixes.indexOf(prefix) >= 0;
     var km = window.DISTANCE_OVERRIDES[zip] != null ? window.DISTANCE_OVERRIDES[zip] : prov[2];
     var remoteWhy = r.remote ? (lang === "th" ? "ติ๊กเอง" : "manual")
-      : (window.REMOTE_ZIPS[zip] || window.REMOTE_PREFIXES[prefix] || remoteByName(r.district) || remoteByName(r.matchedTh) || remoteByName(r.matchedEn));
+      : (remoteByDistrict(r) || window.REMOTE_ZIPS[zip] || window.REMOTE_PREFIXES[prefix] || remoteByName(r.district) || remoteByName(r.matchedTh) || remoteByName(r.matchedEn));
     o.zone = bkk ? "bkk" : "upc"; o.km = km; o.remote = remoteWhy;
     o.prov = r.provTh ? (lang === "th" ? r.provTh : r.provEn) : prov[lang === "th" ? 0 : 1];
 
